@@ -6,43 +6,67 @@ app.use(express.json());
 
 let offer = undefined;
 let answer = undefined;
+let roomKey = undefined;
 let port = process.env.PORT || 3000;
 
 app.get("/", (req, res) => {
-  res.send("Hello at" + port);
+    res.send("Hello at " + port);
 });
-
-app.get("/getoffer", (req, res) => {
-  res.json({ offer });
-});
-
-app.post("/setoffer", (req, res) => {
-  offer = req.body;
-  res.json({ success: true, newValue: offer });
+app.post("/getoffer", (req, res) => {
+  if (req.body.roomkey !== undefined 
+    && roomKey === req.body.roomkey 
+    && offer !== undefined) {
+    res.json({ offer });
+  }
+  else {
+    res.status(400)
+      .json({
+        error: 'Invalid request',
+        message: 'The request body is malformed or missing required fields.'
+      });
+  }
 });
 
 app.get("/getanswer", (req, res) => {
-  res.json({ answer });
+  if (answer !== undefined) {
+    res.json({ answer });
+  }
+  else {
+    res.status(400)
+      .json({
+        error: 'Invalid request',
+        message: 'The request body is malformed or missing required fields.'
+      });
+  }
 });
 
-app.post("/setanswer", (req, res) => {
-  answer = req.body;
-  res.json({ success: true, newValue: answer });
-});
-
-app.get("/cleanoffer", (req, res) => {
-  offer = undefined;
+app.post("/setoffer", (req, res) => {
+  roomKey = req.body.roomkey;
+  offer = req.body.offer;
+  answer = undefined;
   res.json({ success: true, newValue: offer });
 });
 
-app.get("/cleananswer", (req, res) => {
-  answer = undefined;
-  res.json({ success: true, newValue: answer });
+app.post("/setanswer", (req, res) => {
+  if (req.body.roomkey !== undefined 
+    && roomKey === req.body.roomkey) {
+    answer = req.body.answer;
+    res.json({ success: true, newValue: answer });
+  }
+  else {
+    res.status(400)
+      .json({
+        error: 'Invalid request',
+        message: 'The request body is malformed or missing required fields.'
+      });
+  }
+
 });
 
 app.get("/cleanall", (req, res) => {
   offer = undefined;
   answer = undefined;
+  roomKey = undefined;
   res.json({ success: true, newValue: answer });
 });
 
